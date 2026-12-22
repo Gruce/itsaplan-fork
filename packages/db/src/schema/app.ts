@@ -3659,3 +3659,121 @@ export const auditEvent = pgTable(
     index('fork_audit_event_actor_idx').on(t.actorUserId),
   ],
 );
+
+// Agents that work one after another on an issue once it enters a column. The Pro images make
+// workflow tables of their own, so these carry the prefix of this fork, as the audit log does.
+export const workflow = pgTable(
+  'fork_workflow',
+  {
+    id: serial('id').primaryKey(),
+    projectId: integer('project_id')
+      .notNull()
+      .references(() => project.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    // Null once the column is deleted: the workflow then starts on nothing.
+    columnId: integer('column_id').references(() => projectColumn.id, { onDelete: 'set null' }),
+    // Where the issue goes after the last step; null leaves it where it is.
+    endColumnId: integer('end_column_id').references(() => projectColumn.id, {
+      onDelete: 'set null',
+    }),
+    status: text('status').notNull().default('active'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check('fork_workflow_status_check', sql`${t.status} IN ('active', 'paused')`),
+    unique('fork_workflow_project_name_uq').on(t.projectId, t.name),
+    index('fork_workflow_column_idx').on(t.columnId),
+    index('fork_workflow_end_column_idx').on(t.endColumnId),
+  ],
+);
+
+export const workflowStep = pgTable(
+  'fork_workflow_step',
+  {
+    id: serial('id').primaryKey(),
+    workflowId: integer('workflow_id')
+      .notNull()
+      .references(() => workflow.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    // Null once the agent is deleted. The step stays, so the workflow stops there instead of
+    // going on without it.
+    agentId: integer('agent_id').references(() => aiAgent.id, { onDelete: 'set null' }),
+    prompt: text('prompt').notNull(),
+    // A person approves the step's result before the next one starts.
+    needsApproval: boolean('needs_approval').notNull().default(false),
+  },
+  (t) => [
+    unique('fork_workflow_step_position_uq').on(t.workflowId, t.position),
+    index('fork_workflow_step_agent_idx').on(t.agentId),
+  ],
+);
+
+export const workflowRun = pgTable(
+  'fork_workflow_run',
+  {
+    id: serial('id').primaryKey(),
+    workflowId: integer('workflow_id')
+      .notNull()
+      .references(() => workflow.id, { onDelete: 'cascade' }),
+    issueId: integer('issue_id')
+      .notNull()
+      .references(() => issue.id, { onDelete: 'cascade' }),
+    // 'waiting' is a run whose step a person has to approve.
+    status: text('status').notNull().default('running'),
+    error: text('error'),
+    // Who put the issue into the column: a person or an agent's bot user.
+    startedByUserId: text('started_by_user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+  },
+  (t) => [
+    check(
+      'fork_workflow_run_status_check',
+      sql`${t.status} IN ('running', 'waiting', 'done', 'failed', 'canceled')`,
+    ),
+    uniqueIndex('fork_workflow_run_active_uq')
+      .on(t.workflowId, t.issueId)
+      .where(sql`${t.status} IN ('running', 'waiting')`),
+    index('fork_workflow_run_workflow_idx').on(t.workflowId, t.id.desc()),
+    index('fork_workflow_run_issue_idx').on(t.issueId, t.id.desc()),
+    index('fork_workflow_run_started_by_idx').on(t.startedByUserId),
+  ],
+);
+
+// The steps of a run, copied from the workflow when the run starts, so an edit of the workflow
+// changes no run under way.
+export const workflowRunStep = pgTable(
+  'fork_workflow_run_step',
+  {
+    id: serial('id').primaryKey(),
+    runId: integer('run_id')
+      .notNull()
+      .references(() => workflowRun.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    agentId: integer('agent_id').references(() => aiAgent.id, { onDelete: 'set null' }),
+    prompt: text('prompt').notNull(),
+    needsApproval: boolean('needs_approval').notNull(),
+    status: text('status').notNull().default('pending'),
+    // The agent's latest run of the step. A step sent back or tried again gets a new one.
+    agentRunId: integer('agent_run_id').references(() => agentRun.id, { onDelete: 'set null' }),
+    // What the person who sent the step back asked for.
+    note: text('note'),
+    reviewedByUserId: text('reviewed_by_user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+  },
+  (t) => [
+    check(
+      'fork_workflow_run_step_status_check',
+      sql`${t.status} IN ('pending', 'running', 'review', 'done', 'failed', 'canceled')`,
+    ),
+    unique('fork_workflow_run_step_position_uq').on(t.runId, t.position),
+    index('fork_workflow_run_step_agent_idx').on(t.agentId),
+    index('fork_workflow_run_step_agent_run_idx').on(t.agentRunId),
+    index('fork_workflow_run_step_reviewed_by_idx').on(t.reviewedByUserId),
+  ],
+);

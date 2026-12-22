@@ -1,0 +1,87 @@
+{
+  "teams": {
+    "workspace": {
+      "dashboard": {
+        "period": "Last 30 days",
+        "flowPeriod": "Last 6 weeks",
+        "empty": "No activity yet.",
+        "noSchedules": "No scheduled runs.",
+        "created": "Created",
+        "closed": "Closed",
+        "openIssues": "{count, plural, one {# open issue} other {# open issues}}",
+        "changes": "{count, plural, one {# change} other {# changes}}",
+        "runs": "{count, plural, one {# run} other {# runs}}"
+      },
+      "auditLog": {
+        "description": "Who changed what in this workspace, its teams and projects.",
+        "search": "Search by person, action or place",
+        "empty": "No events found."
+      }
+    }
+  },
+  "workflows": {
+    "new": "New workflow",
+    "edit": "Edit workflow",
+    "delete": "Delete workflow",
+    "deleteText": "\"{name}\" is deleted with its run history. Runs under way stop.",
+    "pause": "Pause workflow",
+    "resume": "Resume workflow",
+    "history": "Run history",
+    "paused": "Paused",
+    "saved": "Workflow saved",
+    "deleted": "Workflow deleted",
+    "description": "Agents work on an issue one after another. Each gets the result of the one before it.",
+    "namePlaceholder": "Write, check, publish",
+    "startsIn": "Starts when an issue enters",
+    "endsIn": "Then moves it to",
+    "stay": "Leave it where it is",
+    "selectColumn": "Select a state",
+    "columnGone": "Its state was deleted, so it does not start. Edit it to choose another.",
+    "step": "Step {number}",
+    "addStep": "Add step",
+    "removeStep": "Remove step {number}",
+    "moveUp": "Move step {number} up",
+    "moveDown": "Move step {number} down",
+    "agent": "Agent",
+    "selectAgent": "Select agent",
+    "agentGone": "Deleted agent",
+    "task": "Task",
+    "taskPlaceholder": "Write the acceptance criteria into the issue description.",
+    "needsApproval": "A person approves the result before the next step",
+    "empty": "No workflows yet",
+    "emptyHint": "Create one to have agents hand work to each other, with your approval between steps.",
+    "noAgents": "No agents in this project",
+    "noAgentsHint": "A workflow needs at least one AI agent.",
+    "createAgent": "Create agent",
+    "loadFailed": "Could not load the workflows",
+    "loadFailedHint": "Check your connection and try again.",
+    "tryAgain": "Try again",
+    "activeRuns": "{count, plural, one {# run under way} other {# runs under way}}",
+    "noRuns": "No runs yet. A run starts when an issue enters the first state.",
+    "title": "Workflow",
+    "runStatus": {
+      "running": "Running",
+      "waiting": "Waiting for approval",
+      "done": "Done",
+      "failed": "Failed",
+      "canceled": "Stopped"
+    },
+    "stepStatus": {
+      "pending": "Not started",
+      "running": "Working",
+      "review": "Waiting for approval",
+      "done": "Done",
+      "failed": "Failed",
+      "canceled": "Stopped"
+    },
+    "approvedBy": "Approved by {name}",
+    "note": "Sent back by {name}",
+    "someone": "someone",
+    "noOutput": "The agent returned no text. See its comments on the issue.",
+    "approve": "Approve",
+    "sendBack": "Send back",
+    "sendBackPlaceholder": "What should the agent change?",
+    "retry": "Try again",
+    "stop": "Stop"
+  }
+}

@@ -283,6 +283,10 @@ export const qk = {
   agentRuns: (teamId: number, agentId: number) => ['aiAgents', teamId, agentId, 'runs'] as const,
   invocationSecret: (teamId: number, agentId: number) =>
     ['aiAgents', teamId, agentId, 'invocationSecret'] as const,
+  workflows: (projectKey: string) => ['workflows', projectKey] as const,
+  workflowRuns: (projectKey: string, workflowId: number) =>
+    ['workflows', projectKey, workflowId, 'runs'] as const,
+  issueWorkflowRuns: (issueId: number) => ['issueWorkflowRuns', issueId] as const,
   agentSchedules: (projectKey: string) => ['agentSchedules', projectKey] as const,
   // One page of them: the window scopes the entry.
   agentSchedulePage: (projectKey: string, params: unknown) =>

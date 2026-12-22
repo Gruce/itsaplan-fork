@@ -4,6 +4,7 @@ import { emitRunsCanceled } from '../core/run-finished';
 import { runOrigin } from '../core/run-initiator';
 import { rootRunOf } from '../core/run-queue';
 import { runThreadId } from '../core/runtime/thread-ids';
+import { startWorkflows } from '../workflows/runs';
 import { filterScheduleIssues, isScheduleSupported, type ScheduleForExtension } from './extension';
 
 // The runs schedules queue on what happens in a project: a 'status' schedule's when an
@@ -53,7 +54,8 @@ function extensionSchedules(scheduleIds: number[], actorUserId: string | null | 
 // Ends the status runs of the given issues that belong to another column and have not
 // started, so an issue moved on before its run starts does not start it. A run deferred
 // before it started has not started either: deferRun sets its attempts back to 0.
-// Then queues a run of every active status schedule of the column on each issue.
+// Then starts the column's workflows and queues a run of every active status schedule of the
+// column on each issue.
 export async function queueStatusRuns(
   issueIds: number[],
   columnId: number,
@@ -80,6 +82,7 @@ export async function queueStatusRuns(
     canceled.map((row) => row.id),
     actorUserId,
   );
+  await startWorkflows(issueIds, columnId, actorUserId);
 
   const schedules = await db
     .select({ ...scheduleFields, columnName: projectColumn.name })

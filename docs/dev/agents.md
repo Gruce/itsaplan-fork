@@ -71,6 +71,30 @@ page works in several projects at once.
 - An external agent's chat prompt names every project the agent works in, in a project chat and in
   a chat from the home page.
 
+## Workflows
+
+A workflow of a project starts when an issue enters its column. Its agents then work on the issue
+one after another. The code is in `modules/agents/workflows`.
+
+- A run copies the steps when it starts, so an edit of the workflow changes no run under way.
+- Each step is a queued agent run with the trigger `event`. It gets the task, the result of the step
+  before it and, once sent back, the person's note.
+- `advanceWorkflows` in `engine.ts` moves the runs on. It is a background job that reads everything
+  from the rows, so a run goes on after a restart.
+- A step can wait for approval. Whoever has `work_items` `edit` approves it, sends it back, stops
+  the run or tries a failed one again. An agent's key may not.
+- A person who moves the issue out of the start column stops the run. A move by an agent or an
+  automation does not.
+- An agent does not start a workflow it works in. Without a person, a workflow runs once on an
+  issue, so two workflows do not start each other forever.
+- After the last step the issue moves to the end column, if the workflow has one.
+- The `agent_schedules` permission covers the workflows: read, create, edit and delete.
+
+### Limitations
+
+- A copy of a project leaves its workflows out.
+- Nobody is notified that a step waits for approval, beyond the comment its agent adds.
+
 ## Tools and credentials
 
 - Any member of the team can read the integration catalog, the provider models and the credential

@@ -1,5 +1,6 @@
 import { getJobSettings, type JobSettings } from '@repo/db';
 import { processAgentRuns } from '#modules/agents/core/run-poller';
+import { advanceWorkflows } from '#modules/agents/workflows/engine';
 import { dispatchInvocations } from '#modules/agents/invocation/service';
 import { pruneAgentTraces } from '#modules/agents/core/runtime/trace-retention';
 import { sweepStaleIssues } from '#modules/issues/auto-archive';
@@ -17,6 +18,7 @@ import { rollOverCycles } from '#modules/cycles/rollover';
 // back for that long.
 export function startBackgroundJobs(): void {
   startLoop('agent-runs', runAgents, (jobs) => jobs.agentRuns.pollIntervalMs);
+  startLoop('workflows', advanceWorkflows, (jobs) => jobs.agentRuns.pollIntervalMs);
   // An external agent with an invocation URL is sent its work from a loop of its own, so
   // a slow endpoint holds back neither the runs of internal agents nor the other way.
   startLoop('agent-invocations', sendInvocations, (jobs) => jobs.agentInvocations.pollIntervalMs);

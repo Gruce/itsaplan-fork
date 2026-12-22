@@ -35,6 +35,7 @@ const AUDITED_TAGS = new Set([
   'Webhooks',
   'Git',
   'Agent Schedules',
+  'Agent Workflows',
   'Documents',
   'God',
 ]);
@@ -103,6 +104,8 @@ const SCOPES: Record<string, (id: string) => SQL> = {
   issues: (id) => sql`${inProject(issueItem, sql`issue o`)} WHERE o.id = ${id}`,
   worklogs: (id) =>
     sql`${inProject(issueItem, sql`issue_worklog w JOIN issue o ON o.id = w.issue_id`)} WHERE w.id = ${id}`,
+  'workflow-runs': (id) =>
+    sql`${inProject(issueItem, sql`fork_workflow_run w JOIN issue o ON o.id = w.issue_id`)} WHERE w.id = ${id}`,
   attachments: (id) =>
     sql`${inProject(issueItem, sql`issue_attachment a JOIN issue o ON o.id = a.issue_id`)} WHERE a.public_id::text = ${id}`,
   views: (id) => sql`${inProject(sql`NULL`, sql`project_view o`)} WHERE o.id = ${id}`,
@@ -145,6 +148,7 @@ const ITEM_NAMES: Record<string, (id: string) => SQL> = {
   columnId: (id) => sql`SELECT name FROM project_column WHERE id = ${id}`,
   typeId: (id) => sql`SELECT name FROM issue_type WHERE id = ${id}`,
   labelId: (id) => sql`SELECT name FROM label WHERE id = ${id}`,
+  workflowId: (id) => sql`SELECT name FROM fork_workflow WHERE id = ${id}`,
   fieldId: (id) => sql`SELECT name FROM custom_field WHERE id = ${id}`,
 };
 

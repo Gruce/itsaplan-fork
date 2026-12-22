@@ -1036,22 +1036,6 @@
       "description": "Its owner has more workspaces than this instance allows. Nothing is deleted, and it opens again with It's a Plan Pro.",
       "badge": "Locked",
       "named": "{name} (locked)"
-    },
-    "dashboard": {
-      "period": "Last 30 days",
-      "flowPeriod": "Last 6 weeks",
-      "empty": "No activity yet.",
-      "noSchedules": "No scheduled runs.",
-      "created": "Created",
-      "closed": "Closed",
-      "openIssues": "{count, plural, one {# open issue} other {# open issues}}",
-      "changes": "{count, plural, one {# change} other {# changes}}",
-      "runs": "{count, plural, one {# run} other {# runs}}"
-    },
-    "auditLog": {
-      "description": "Who changed what in this workspace, its teams and projects.",
-      "search": "Search by person, action or place",
-      "empty": "No events found."
     }
   },
   "cycles": {
