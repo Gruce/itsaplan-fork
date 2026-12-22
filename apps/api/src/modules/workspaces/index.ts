@@ -31,6 +31,7 @@ import {
 } from '#modules/scim/mappings';
 import {
   WorkspaceCandidateListResponse,
+  WorkspaceDashboardResponse,
   WorkspaceListResponse,
   WorkspaceManagerListResponse,
   WorkspaceResponse,
@@ -42,6 +43,7 @@ import {
   workspaceManagerParams,
   workspaceParams,
 } from './model';
+import { getWorkspaceDashboard } from './dashboard';
 import {
   addAdmin,
   clearWorkspaceAvatar,
@@ -98,6 +100,22 @@ export const workspaceRoutes = new Elysia({ name: 'workspaces', detail: { tags: 
       params: workspaceParams,
       response: { 200: WorkspaceResponse, ...accessErrors },
       detail: { summary: 'Get a workspace', description: 'A workspace you manage.' },
+    },
+  )
+
+  .get(
+    '/workspaces/:workspaceId/dashboard',
+    ({ standing }) => getWorkspaceDashboard(standing.workspaceId),
+    {
+      workspaceManager: true,
+      params: workspaceParams,
+      response: { 200: WorkspaceDashboardResponse, ...accessErrors },
+      detail: {
+        summary: "Get a workspace's dashboard",
+        description:
+          'Totals of a workspace you manage, and the time logged, agent runs and most active ' +
+          'projects and teams of the last 30 days.',
+      },
     },
   )
 

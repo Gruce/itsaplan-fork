@@ -3634,3 +3634,27 @@ export const documentCommentReaction = pgTable(
     index('document_comment_reaction_user_idx').on(t.userId),
   ],
 );
+
+// One change somebody made, for the audit log. The names are snapshots, so an entry still
+// reads after the account or the object is deleted. workspace_id is null for a change to the
+// instance itself, and the deletion of a workspace is one.
+export const auditEvent = pgTable(
+  'audit_event',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    workspaceId: integer('workspace_id').references(() => workspace.id, { onDelete: 'cascade' }),
+    actorUserId: text('actor_user_id').references(() => user.id, { onDelete: 'set null' }),
+    actorName: text('actor_name').notNull(),
+    action: text('action').notNull(),
+    // The project, team or workspace it happened in.
+    place: text('place'),
+    // What was changed: an issue key, a name or an address.
+    item: text('item'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('audit_event_workspace_idx').on(t.workspaceId, t.id.desc()),
+    // The ON DELETE SET NULL an account delete runs.
+    index('audit_event_actor_idx').on(t.actorUserId),
+  ],
+);

@@ -301,4 +301,4 @@ A commercial licence is available if AGPL-3.0 does not fit your company. Ask on
 
 ## About this fork
 
-A modified version of [It's a Plan](https://github.com/croffasia/itsaplan) v2.1.0, changed in December 2026 for internal use and still under AGPL-3.0. The instance owner can create any number of workspaces from the workspace switcher.
+A modified version of [It's a Plan](https://github.com/croffasia/itsaplan) v2.1.0, changed in December 2026 for internal use and still under AGPL-3.0. The instance owner can create any number of workspaces from the workspace switcher. Each workspace has a dashboard and an audit log, written for this fork.

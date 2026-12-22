@@ -80,7 +80,7 @@
     },
     "audit-log": {
       "label": "Audit log",
-      "description": "Who did what on this instance, when, and where they did it from."
+      "description": "Who changed the settings and users of this instance, and when. Each workspace has a log of its own."
     }
   },
   "settings": {

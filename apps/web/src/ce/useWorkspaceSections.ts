@@ -12,16 +12,16 @@ import {
 import { useTranslations } from 'next-intl';
 import type { WorkspaceSummary } from '@/lib/api/endpoints/workspaces';
 import type { WorkspaceSection } from '@/features/teams/types/workspaceSection';
+import WorkspaceAuditLogSection from '@/features/teams/components/workspace/WorkspaceAuditLogSection';
+import WorkspaceDashboardSection from '@/features/teams/components/workspace/dashboard/WorkspaceDashboardSection';
 import WorkspaceAgentBudgetsPreview from '@/features/teams/components/workspace/preview/WorkspaceAgentBudgetsPreview';
-import WorkspaceAuditLogPreview from '@/features/teams/components/workspace/preview/WorkspaceAuditLogPreview';
-import WorkspaceDashboardPreview from '@/features/teams/components/workspace/preview/WorkspaceDashboardPreview';
 import WorkspaceEmailDomainsPreview from '@/features/teams/components/workspace/preview/WorkspaceEmailDomainsPreview';
 import WorkspacePortalPreview from '@/features/teams/components/workspace/preview/WorkspacePortalPreview';
 import WorkspaceScimPreview from '@/features/teams/components/workspace/preview/WorkspaceScimPreview';
 import WorkspaceSsoPreview from '@/features/teams/components/workspace/preview/WorkspaceSsoPreview';
 
-// A self-hosted instance lists the core's workspace sections with previews of the sections
-// the hosted build and Pro add, where those builds list them: the dashboard first, the
+// This fork has a dashboard and an audit log of its own. A self-hosted instance lists the
+// core's workspace sections with previews of the other sections the hosted build and Pro add, where those builds list them: the dashboard first, the
 // agent budgets after the agent usage, the audit log last of the overview. Those of the
 // settings, the requests portal among them, are the owner's, as they are there. The hosted
 // build returns the core's with its own added at any position, such as single sign-on and
@@ -39,7 +39,7 @@ export default function useWorkspaceSections(
       label: t('dashboard.title'),
       icon: LayoutDashboard,
       group: 'overview',
-      Component: WorkspaceDashboardPreview,
+      Component: WorkspaceDashboardSection,
     },
     ...core.slice(0, afterUsage),
     {
@@ -55,7 +55,7 @@ export default function useWorkspaceSections(
       label: t('auditLog.title'),
       icon: ScrollText,
       group: 'overview',
-      Component: WorkspaceAuditLogPreview,
+      Component: WorkspaceAuditLogSection,
     },
   ];
   if (workspace.role !== 'owner') return sections;

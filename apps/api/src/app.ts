@@ -160,6 +160,7 @@ export const app = new Elysia()
                 name: 'Workspaces',
                 description: 'Workspaces that own teams, and who manages them',
               },
+              { name: 'Audit log', description: 'Who changed what in a workspace or the instance' },
               { name: 'Slugs', description: 'Team and workspace slugs in web paths' },
               { name: 'Members', description: 'Project membership and roles' },
               { name: 'Roles', description: 'Project roles and their permissions' },

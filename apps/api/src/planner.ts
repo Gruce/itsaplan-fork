@@ -4,6 +4,7 @@ import { authContext } from './shared/auth-context';
 import { projectRoutes } from './modules/projects';
 import { teamRoutes } from './modules/teams';
 import { workspaceRoutes } from './modules/workspaces';
+import { auditLogRoutes } from './modules/audit-log';
 import { slugRoutes } from './modules/slugs';
 import { memberRoutes } from './modules/members';
 import { roleRoutes } from './modules/roles';
@@ -87,6 +88,7 @@ export const planner = new Elysia({ name: 'planner' })
   .use(teamRoutes)
   .use(projectTemplateRoutes)
   .use(workspaceRoutes)
+  .use(auditLogRoutes)
   .use(slugRoutes)
   .use(memberRoutes)
   .use(roleRoutes)

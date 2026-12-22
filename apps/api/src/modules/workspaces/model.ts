@@ -162,3 +162,61 @@ export const WorkspaceManagerListResponse = t.Array(
 export const WorkspaceCandidateListResponse = t.Array(t.Object(person));
 
 export const scimGroupParams = t.Object({ workspaceId: t.Numeric(), groupId: t.String() });
+
+const dailyValues = t.Array(t.Object({ date: t.String(), value: t.Number() }));
+
+export const WorkspaceDashboardResponse = t.Object({
+  summary: t.Object({
+    teams: t.Number(),
+    projects: t.Number({ description: 'Archived projects are not counted.' }),
+    people: t.Number(),
+    agents: t.Number(),
+    openIssues: t.Number(),
+    storageBytes: t.Number(),
+  }),
+  flow: t.Array(t.Object({ week: t.String(), created: t.Number(), closed: t.Number() }), {
+    description: 'Issues created and closed in each of the last 6 weeks; an empty week is absent.',
+  }),
+  time: t.Object({
+    days: dailyValues,
+    people: t.Array(
+      t.Object({
+        userId: t.String(),
+        name: t.String(),
+        image: t.Nullable(t.String()),
+        minutes: t.Number(),
+      }),
+    ),
+  }),
+  runs: t.Object({
+    days: dailyValues,
+    agents: t.Array(
+      t.Object({
+        agentId: t.Number(),
+        name: t.String(),
+        image: t.Nullable(t.String()),
+        runs: t.Number(),
+      }),
+    ),
+  }),
+  schedules: t.Array(
+    t.Object({
+      id: t.Number(),
+      name: t.String(),
+      projectName: t.String(),
+      nextRunAt: t.String(),
+    }),
+  ),
+  projects: t.Array(
+    t.Object({
+      id: t.Number(),
+      ref: t.String(),
+      name: t.String(),
+      changes: t.Number(),
+      openIssues: t.Number(),
+    }),
+  ),
+  teams: t.Array(
+    t.Object({ id: t.Number(), name: t.String(), ref: t.String(), changes: t.Number() }),
+  ),
+});

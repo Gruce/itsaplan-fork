@@ -31,6 +31,10 @@ export const qk = {
   // One workspace a caller manages. Its managers, candidates and settings sit under it, so
   // invalidating the workspace refreshes all of them.
   workspace: (workspaceId: number) => ['workspace', workspaceId] as const,
+  workspaceDashboard: (workspaceId: number) => ['workspace', workspaceId, 'dashboard'] as const,
+  // The log of a workspace, or with null the one of the instance.
+  auditLog: (workspaceId: number | null, params: unknown, search: string) =>
+    ['auditLog', workspaceId, params, search] as const,
   workspaceManagers: (workspaceId: number) => ['workspace', workspaceId, 'managers'] as const,
   workspaceSlack: (workspaceId: number) => ['workspace', workspaceId, 'slack'] as const,
   workspaceDiscord: (workspaceId: number) => ['workspace', workspaceId, 'discord'] as const,

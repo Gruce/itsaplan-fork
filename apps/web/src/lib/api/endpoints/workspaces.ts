@@ -57,6 +57,32 @@ export interface Workspace {
   privatePageCount: number;
 }
 
+// Figures over the last 30 days, except `summary` and `schedules`. A project or team with no
+// changes is not listed.
+export interface WorkspaceDashboard {
+  summary: {
+    teams: number;
+    projects: number;
+    people: number;
+    agents: number;
+    openIssues: number;
+    storageBytes: number;
+  };
+  // The last 6 weeks. A week with nothing created or closed is absent.
+  flow: { week: string; created: number; closed: number }[];
+  time: {
+    days: { date: string; value: number }[];
+    people: { userId: string; name: string; image: string | null; minutes: number }[];
+  };
+  runs: {
+    days: { date: string; value: number }[];
+    agents: { agentId: number; name: string; image: string | null; runs: number }[];
+  };
+  schedules: { id: number; name: string; projectName: string; nextRunAt: string }[];
+  projects: { id: number; ref: string; name: string; changes: number; openIssues: number }[];
+  teams: { id: number; name: string; ref: string; changes: number }[];
+}
+
 export interface WorkspacePatch {
   name?: string;
   slug?: string;
@@ -241,3 +267,6 @@ export const updateWorkspaceDiscordSettings = (
     method: 'PUT',
     body: JSON.stringify(patch),
   });
+
+export const getWorkspaceDashboard = (workspaceId: number) =>
+  request<WorkspaceDashboard>(`/workspaces/${workspaceId}/dashboard`);
