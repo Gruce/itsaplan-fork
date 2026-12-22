@@ -3637,9 +3637,10 @@ export const documentCommentReaction = pgTable(
 
 // One change somebody made, for the audit log. The names are snapshots, so an entry still
 // reads after the account or the object is deleted. workspace_id is null for a change to the
-// instance itself, and the deletion of a workspace is one.
+// instance itself, and the deletion of a workspace is one. The Pro images make an audit_event
+// table of their own, which a database that ran them keeps.
 export const auditEvent = pgTable(
-  'audit_event',
+  'fork_audit_event',
   {
     id: bigserial('id', { mode: 'number' }).primaryKey(),
     workspaceId: integer('workspace_id').references(() => workspace.id, { onDelete: 'cascade' }),
@@ -3653,8 +3654,8 @@ export const auditEvent = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    index('audit_event_workspace_idx').on(t.workspaceId, t.id.desc()),
+    index('fork_audit_event_workspace_idx').on(t.workspaceId, t.id.desc()),
     // The ON DELETE SET NULL an account delete runs.
-    index('audit_event_actor_idx').on(t.actorUserId),
+    index('fork_audit_event_actor_idx').on(t.actorUserId),
   ],
 );

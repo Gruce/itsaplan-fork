@@ -1,5 +1,5 @@
 {
-  "id": "380eb919-12e2-4a34-ac17-f5d8aaff7b88",
+  "id": "c44de61a-4dfd-4cdf-a0f1-6ff22f27f5da",
   "prevId": "e7091a25-6525-43b1-b776-46509a31a952",
   "version": "7",
   "dialect": "postgresql",
@@ -4527,8 +4527,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.audit_event": {
-      "name": "audit_event",
+    "public.fork_audit_event": {
+      "name": "fork_audit_event",
       "schema": "",
       "columns": {
         "id": {
@@ -4582,8 +4582,8 @@
         }
       },
       "indexes": {
-        "audit_event_workspace_idx": {
-          "name": "audit_event_workspace_idx",
+        "fork_audit_event_workspace_idx": {
+          "name": "fork_audit_event_workspace_idx",
           "columns": [
             {
               "expression": "workspace_id",
@@ -4603,8 +4603,8 @@
           "method": "btree",
           "with": {}
         },
-        "audit_event_actor_idx": {
-          "name": "audit_event_actor_idx",
+        "fork_audit_event_actor_idx": {
+          "name": "fork_audit_event_actor_idx",
           "columns": [
             {
               "expression": "actor_user_id",
@@ -4620,9 +4620,9 @@
         }
       },
       "foreignKeys": {
-        "audit_event_workspace_id_workspace_id_fk": {
-          "name": "audit_event_workspace_id_workspace_id_fk",
-          "tableFrom": "audit_event",
+        "fork_audit_event_workspace_id_workspace_id_fk": {
+          "name": "fork_audit_event_workspace_id_workspace_id_fk",
+          "tableFrom": "fork_audit_event",
           "tableTo": "workspace",
           "columnsFrom": [
             "workspace_id"
@@ -4633,9 +4633,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "audit_event_actor_user_id_user_id_fk": {
-          "name": "audit_event_actor_user_id_user_id_fk",
-          "tableFrom": "audit_event",
+        "fork_audit_event_actor_user_id_user_id_fk": {
+          "name": "fork_audit_event_actor_user_id_user_id_fk",
+          "tableFrom": "fork_audit_event",
           "tableTo": "user",
           "columnsFrom": [
             "actor_user_id"
