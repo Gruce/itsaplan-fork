@@ -1,6 +1,11 @@
 import { startJobEnvMove } from '@repo/db';
 import { app } from './app';
 import { startBackgroundJobs } from './background';
+import { setOwnedWorkspaceLimit } from '#shared/limits';
+
+// This fork gives a person any number of workspaces. Set before the port is bound, so no
+// request sees the default of one.
+setOwnedWorkspaceLimit(0);
 
 // Bind the port. The app itself is assembled in ./app.ts (without `.listen()`)
 // so tests can import it and drive routes in memory.

@@ -8,6 +8,10 @@ export const workspaceParams = t.Object({ workspaceId: t.Numeric() });
 
 export const workspaceManagerParams = t.Object({ workspaceId: t.Numeric(), userId: t.String() });
 
+export const createWorkspaceBody = t.Object({
+  name: t.String({ minLength: 1, maxLength: 60, pattern: '\\S' }),
+});
+
 export const updateWorkspaceBody = t.Object({
   name: t.Optional(t.String({ minLength: 1, maxLength: 60 })),
   slug: t.Optional(

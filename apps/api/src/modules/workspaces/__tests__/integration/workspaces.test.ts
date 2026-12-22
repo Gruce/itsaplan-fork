@@ -4,7 +4,7 @@ import { auth, setAuthSettings, setPersonalWorkspaces, setWorkspaceScim } from '
 import { db, workspace } from '@repo/db';
 import { deleteAccount } from '#shared/account-deletion';
 import { setOwnedWorkspaceLimit } from '#shared/limits';
-import { apiKeyApi, app, authedApi, createProject } from '#tests/helpers/app';
+import { apiKeyApi, authedApi, createProject } from '#tests/helpers/app';
 import { createAgent } from '#tests/helpers/agents';
 import { signUpTestUser, type TestUser } from '#tests/helpers/auth';
 import { resetDb } from '#tests/helpers/db';
@@ -580,8 +580,8 @@ describe('workspaces', () => {
       ]);
     });
 
-    it('makes none for an AI agent, and no route creates one', async () => {
-      const { owner, ownerApi } = await setup();
+    it('makes none for an AI agent', async () => {
+      const { ownerApi } = await setup();
       await createProject(ownerApi, { key: 'MKT', name: 'Marketing' });
       const created = await createAgent(ownerApi, 'MKT', {
         name: 'Bot',
@@ -592,14 +592,6 @@ describe('workspaces', () => {
 
       const seen = (await bot.workspaces.get()).data!;
       expect(seen.filter((w) => w.role === 'owner')).toEqual([]);
-      const post = await app.handle(
-        new Request('http://localhost/workspaces', {
-          method: 'POST',
-          headers: { cookie: owner.cookie, 'content-type': 'application/json' },
-          body: JSON.stringify({ name: 'Second' }),
-        }),
-      );
-      expect(post.status).toBe(404);
     });
 
     it('goes with a deleted account while it holds no project', async () => {
@@ -711,6 +703,18 @@ describe('workspaces', () => {
       );
       setOwnedWorkspaceLimit(0);
       expect(await createOwnWorkspace(account, 'Second')).toBeNumber();
+    });
+
+    it('lets the instance owner create more over the API, and nobody else', async () => {
+      const { ownerApi } = await setup();
+      const person = await signUpTestUser({ team: false });
+      setOwnedWorkspaceLimit(0);
+
+      const created = await ownerApi.workspaces.post({ name: ' Second ' });
+      expect(created.status).toBe(201);
+      expect(created.data).toMatchObject({ name: 'Second', role: 'owner' });
+      expect((await ownerApi.workspaces.post({ name: '  ' })).status).toBe(400);
+      expect((await authedApi(person.cookie).workspaces.post({ name: 'Third' })).status).toBe(403);
     });
 
     it('leaves creation to the instance owner while personal workspaces are off', async () => {

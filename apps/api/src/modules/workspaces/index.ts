@@ -1,6 +1,6 @@
 import { Elysia, t } from 'elysia';
 import { getScimSettings, rotateScimToken, setScimSettings } from '@repo/auth';
-import { requireUser } from '#shared/access';
+import { requireGod, requireUser } from '#shared/access';
 import { authContext } from '#shared/auth-context';
 import { guards } from '#shared/guards';
 import { noContent } from '#shared/http';
@@ -35,6 +35,7 @@ import {
   WorkspaceManagerListResponse,
   WorkspaceResponse,
   addManagerBody,
+  createWorkspaceBody,
   scimGroupParams,
   searchQuery,
   updateWorkspaceBody,
@@ -44,6 +45,7 @@ import {
 import {
   addAdmin,
   clearWorkspaceAvatar,
+  createOwnWorkspace,
   deleteWorkspace,
   getWorkspace,
   listManagerCandidates,
@@ -55,9 +57,8 @@ import {
 } from './service';
 
 // A workspace owns teams. Only its owner and admins manage it; everyone else sees it
-// through the teams they are in. No route creates one: sign-up and sign-in make each
-// person's own (@repo/auth), and an edition that lets a person own more mounts its route
-// on createOwnWorkspace. SCIM of its own is there only where a build sets SCIM up per
+// through the teams they are in. Sign-up and sign-in make each person's own (@repo/auth);
+// in this fork the instance owner creates more. SCIM of its own is there only where a build sets SCIM up per
 // workspace (setWorkspaceScim in @repo/auth): its owner sets it up, and the identity
 // provider decides who has access to the workspace. The instance's is set up in god mode.
 export const workspaceRoutes = new Elysia({ name: 'workspaces', detail: { tags: ['Workspaces'] } })
@@ -71,6 +72,23 @@ export const workspaceRoutes = new Elysia({ name: 'workspaces', detail: { tags: 
       description: 'The workspaces you manage or hold a team in, with your standing in each.',
     },
   })
+
+  .post(
+    '/workspaces',
+    async ({ user, body, set }) => {
+      const id = await createOwnWorkspace(requireGod(user), body.name.trim());
+      set.status = 201;
+      return getWorkspace(id, 'owner');
+    },
+    {
+      body: createWorkspaceBody,
+      response: { 201: WorkspaceResponse, ...errors(400, 401, 403, 409) },
+      detail: {
+        summary: 'Create a workspace',
+        description: 'Create a workspace you own. Instance owner only.',
+      },
+    },
+  )
 
   .get(
     '/workspaces/:workspaceId',

@@ -87,6 +87,9 @@ export const listWorkspaces = () => request<WorkspaceSummary[]>('/workspaces');
 export const getWorkspace = (workspaceId: number) =>
   request<Workspace>(`/workspaces/${workspaceId}`);
 
+export const createWorkspace = (input: { name: string }) =>
+  request<Workspace>('/workspaces', { method: 'POST', body: JSON.stringify(input) });
+
 export const updateWorkspace = (workspaceId: number, input: WorkspacePatch) =>
   request<Workspace>(`/workspaces/${workspaceId}`, {
     method: 'PATCH',
